@@ -1,0 +1,52 @@
+===========================================================================
+ OPTIONAL "Refresh & Sort" BUTTON  -  for Priority_Task_Tracker.xlsx
+===========================================================================
+
+The serial numbers (S. No.) and Job # already re-calculate on their own every
+time you edit, add or delete a row - no button needed for that.
+
+This macro is ONLY for physically re-ordering the rows so the highest-RPN task
+sits at the top. (You can also do this with no macro: click the filter arrow on
+the "RPN" or "Job #" header and choose "Sort Largest to Smallest".)
+
+---------------------------------------------------------------------------
+ TO ADD THE BUTTON  (one-time setup, ~2 minutes)
+---------------------------------------------------------------------------
+1. Open Priority_Task_Tracker.xlsx.
+2. Press  Alt + F11  to open the VBA editor.
+3. Menu:  Insert > Module.  Paste the code block below into the window.
+4. Close the VBA editor (Alt + Q).
+5. Back in Excel:  Developer tab > Insert > Button (Form Control).
+   (If you don't see the Developer tab: File > Options > Customize Ribbon >
+    tick "Developer".)
+6. Draw the button on the sheet. When prompted, choose  RefreshAndSort  and OK.
+7. Right-click the button > Edit Text > type  "Refresh & Sort".
+8. IMPORTANT: Save the file as  "Excel Macro-Enabled Workbook (*.xlsm)"
+   (File > Save As > choose .xlsm). A normal .xlsx cannot store macros.
+
+After that, edit anything and click the button - the list re-sorts by RPN and
+all numbering updates automatically.
+
+---------------------------------------------------------------------------
+ CODE  (paste everything between the lines)
+---------------------------------------------------------------------------
+Sub RefreshAndSort()
+    Dim lo As ListObject
+    Set lo = ThisWorkbook.Sheets("Task Tracker").ListObjects("Tasks")
+
+    Application.ScreenUpdating = False
+
+    With lo.Sort
+        .SortFields.Clear
+        .SortFields.Add Key:=lo.ListColumns("RPN").DataBodyRange, _
+                        SortOn:=xlSortOnValues, Order:=xlDescending
+        .Header = xlYes
+        .Apply
+    End With
+
+    Application.Calculate            ' refresh S. No. and Job #
+    Application.ScreenUpdating = True
+
+    MsgBox "List sorted by RPN. Numbering updated.", vbInformation
+End Sub
+---------------------------------------------------------------------------
